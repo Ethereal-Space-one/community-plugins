@@ -20,7 +20,7 @@ These results cover digital geometry, delivery contents and reproduction on one 
 
 ## Reproduce from a checkout
 
-From the repository root on a supported host, select a prepared runtime or run the setup command once in an empty runtime directory. The CAD runtime setup requires Python 3.14 and uv.
+Run these commands from the repository root. For first-time setup, install uv and Python 3.14, then point `PE_RUNTIME` at a path that setup can create. To use an existing Python 3.14 virtual environment, run the same `setup` command once to install the pinned CAD packages. A prepared runtime can rebuild offline.
 
 ```sh
 export PE_PLUGIN="$PWD/plugins/physical-engineering"

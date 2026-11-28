@@ -1,6 +1,8 @@
 # Engineer a 65 mm quad in Codex Desktop
 
-Use a Codex chat with the Physical Engineering plugin enabled, a local project folder, and the prepared CAD runtime. The walkthrough takes 3:14 to play. Original design authoring and computational geometry checks run on their own clock. For a live session with a fixed speaking slot, use the stage MP4 with the timed read-along. The editable kit also supports an independent rebuild during questions.
+In the ChatGPT desktop app, select **Codex** from the menu, open a local project folder and use the prepared CAD runtime. Select Physical Engineering **0.3.0-preview.2** in the plugin picker. [Desktop navigation](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
+
+The film takes 3:14 to play. The original design turn took 31 minutes and 44 seconds from start to finish. For a live session with a fixed speaking slot, use the stage MP4 with the timed read-along. The editable kit also supports an independent rebuild during questions.
 
 ## Prepare the demonstration
 
@@ -17,6 +19,41 @@ printf 'Open this project in Desktop: %s\n' "$demo_root"
 
 3. Open that folder in Codex Desktop. Start a new local Codex chat and select Physical Engineering in the plugin picker. Give the chat the prepared runtime's absolute path if you installed it outside the default cache. Keep the chat on the left and open the requested source, CAD or workbook on the right.
 4. Leave the unpacked kit outside this workspace. The only design CAD visible to the new author should be the populated controller. The four motors, props, camera and power electronics are purchased parts whose envelopes and source documents the chat will need.
+
+<details>
+<summary>Keep an existing community marketplace and add the rehearsal version alongside it</summary>
+
+Use this one-time setup if Codex reports that `community-plugins` is already registered from a different source and its Physical Engineering version differs. Open Terminal in a persistent folder outside both the design kit and the blank project. The following creates a sparse checkout at the exact rehearsal revision, gives the local catalog its own name, and installs its two plugins. The four prompts use **Physical Engineering** from **Lantern 65 demo**. On subsequent runs, select the installed plugin.
+
+```sh
+(
+set -eu
+lantern_market="$PWD/lantern-65-marketplace"
+test ! -e "$lantern_market"
+git init -q "$lantern_market"
+git -C "$lantern_market" sparse-checkout set .agents/plugins plugins/physical-engineering plugins/pcba-engineering
+git -C "$lantern_market" fetch -q --depth=1 --filter=blob:none https://github.com/tonyloehr/community-plugins.git 4ae559565e4364680b7624660faa13d6f2069a1b
+git -C "$lantern_market" checkout -q --detach FETCH_HEAD
+node - "$lantern_market/.agents/plugins/marketplace.json" <<'JS'
+const fs = require('node:fs');
+const file = process.argv[2];
+const catalog = JSON.parse(fs.readFileSync(file, 'utf8'));
+catalog.name = 'lantern-65-demo';
+catalog.interface.displayName = 'Lantern 65 demo';
+catalog.plugins = catalog.plugins.filter(p => ['physical-engineering', 'pcba-engineering'].includes(p.name));
+if (catalog.plugins.length !== 2) throw Error('Expected both engineering plugins');
+fs.writeFileSync(file, JSON.stringify(catalog, null, 2) + '\n');
+JS
+codex plugin marketplace add "$lantern_market"
+codex plugin add physical-engineering@lantern-65-demo
+codex plugin add pcba-engineering@lantern-65-demo
+codex plugin list --marketplace lantern-65-demo --json
+)
+```
+
+The expected versions are Physical Engineering `0.3.0-preview.2` and PCBA Engineering `0.1.3`. Keep the `lantern-65-marketplace` directory where you created it. Codex uses that path as the local catalog source.
+
+</details>
 
 ## First prompt · establish the mechanical interfaces
 
