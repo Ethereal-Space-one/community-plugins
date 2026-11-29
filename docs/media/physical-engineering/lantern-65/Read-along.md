@@ -1,81 +1,117 @@
 # Lantern 65 · Presenter read-along
 
-Play the **3:14 silent stage edition** from 0:00. Each time below is the start of a spoken passage. The stage and narrated editions use the same picture.
+Play the five-minute silent stage edition from 0:00. The time at left marks the beginning of each speaking cue. The italic line describes the picture.
 
-## 0:00 · The brief
+## 0:00–0:17 · An empty airframe project
 
-This is a 65 mm quad. When we opened the project in Codex, the airframe directory was empty. We started with four motor shafts and the distance between them.
+*Open on the aircraft, then let the blank-project brief land.*
 
-*Begin speaking as the finished quad appears.*
+This quad measures 65 mm from one motor shaft to the opposite one. Inside those four guards sits a custom flight controller. How much room do its parts actually have?
 
-## 0:12 · Set the motor stations
+## 0:17–0:34 · Build one motor seat
 
-We gave the Physical Engineering plugin three constraints. Opposite shafts sit 65 mm apart. The props are 31 mm across. And the frame has to carry a flight controller we had already designed in KiCad.
+*Point to the notch after the three small holes appear.*
 
-*Point from one shaft center to the opposite corner.*
+The airframe starts with four points and a motor drawing. Watch one corner. Three screws sit on a 6.6 mm bolt circle. The middle opening clears the shaft. The notch lets the motor wires out.
 
-## 0:28 · Build one motor seat
+## 0:34–0:49 · Join four corners
 
-Watch one corner. Codex starts with the supplier’s motor drawing. Three screws sit on a 6.6 mm bolt circle. The center opening clears the shaft. That notch beside it gives the wires a way out.
+*Follow one boom from the seat into the center.*
 
-*Let the seat fill the screen before naming its features.*
+The same editable motor seat appears at all four corners. Tapered arms carry the loads back to the center. Codex cuts the screw holes after joining the ribs, so none of them gets plugged.
 
-## 0:46 · Join the frame
+## 0:49–1:07 · Test a displaced propeller
 
-Now pull back. Four tapered arms join the motor seats to a diamond around the controller. Three ribs tie each guard to its seat. Codex cuts the screw holes after joining the solids, so a rib can’t fill one back in.
+*Hold through the original source diff and the measured result.*
 
-*Follow one rib with your eye.*
+The first guard gives a centered prop 0.80 mm. Shift the axis half a millimeter and only 0.30 mm remains. Codex widens the guard, then repeats the test. Every rotor now clears it by 0.90 mm.
 
-## 1:01 · Reject the first guard
+## 1:07–1:24 · Design the flight controller
 
-In the first export, a centered prop clears its guard by eight tenths of a millimeter. Give the motor axis half a millimeter of sideways movement, and just three tenths remain. That frame fails our clearance requirement.
+*Let the engineering chat give way to the schematic and the gyro pins.*
 
-*Leave a beat after “three tenths.”*
+In an earlier session, Codex designed this controller from an empty KiCad board. Its STM32F405 reads the gyro and accelerometer. Four signal lines lead to a separate speed controller for the motors.
 
-## 1:17 · Measure the revision
+## 1:24–1:42 · Place parts and route copper
 
-Codex widens the guards and raises the rim above the modeled blade sweep. We reopen the revised STEP and measure all four corners. Each has nine tenths of a millimeter left under the same offset. The motor spacing stays put.
+*Point to the processor and gyro. Read the reports in order.*
 
-*Let the second measured gap appear before reading it.*
+Here are the placements. The parts have pads, but there are no tracks joining them yet. The fine lines show the missing connections. Here comes the original routing solution. Codex adds the inner planes and vias. The copper matches the release.
 
-## 1:34 · Price the change in grams
+## 1:42–1:57 · Route the fourth motor command
 
-At the specified nylon density, the first bare frame weighs an estimated 6.6 grams. The final design comes in at eight. We’ll weigh the print.
+*Let the cursor carry the explanation as the route progresses.*
 
-*The value is the bare frame mass estimate.*
+We opened MOTOR4 on a copy of the board. KiCad sees one missing connection. Start at TP4, the signal pad for the external ESC. Follow the copper toward processor pin 62.
 
-## 1:44 · Install the flight stack
+## 1:57–2:13 · Verify the new route
 
-With the guard geometry settled, look down the center. The camera drops into its cage. The controller sits on four mounts. The lower carrier comes away separately, so you can get to the electronics beneath the frame.
+*Wait for the trace to land, then for the KiCad results.*
 
-*Follow the carrier down as the view opens.*
+The track lands on U1. Two segments of top-layer copper span 10.67 mm. Save the board and check again. Zero opens. Zero rule violations. The layout matches the schematic.
 
-## 1:59 · Resolve the board collision
+## 2:13–2:32 · Bring the board into the frame
 
-Then the actual board catches something the rotor test missed. Its corners intersect the frame. Codex relieves the four walls. One nose post still sits too close. Trimming that post brings the measured gap to 0.695 mm.
+*Point at the four mounting ears as the PCB enters the aircraft.*
 
-*Wait for the nose detail before naming the final gap.*
+All 26 devices come with the controller when we import its populated model. The four mounting holes line up. Look at the outer edges. A board can sit on every mount and still cut through the frame.
 
-## 2:15 · Inspect the controller
+## 2:32–2:56 · Find the last collision
 
-This four-layer board came from our earlier KiCad design. It connects an F405 processor to a gyro. Four control signals leave for a separate, purchased speed controller. Follow those routes in the copper.
+*Let the nose detail appear before reading the final gap.*
 
-*Watch the four motor traces separate.*
+The first fit has six intersections. Four reliefs in the guard walls clear the overlap, but a nose post still sits too close. We asked for 0.500 mm. The gap is only 0.429. A scallop in that post takes it to 0.695 mm.
 
-## 2:31 · Read the production mesh
+## 2:56–3:13 · Take the aircraft apart
 
-This section comes from the exported print mesh. At the motor seats you can see the through holes. Higher up, only the guards cross the propeller plane. That’s the file the print shop gets.
+*Let each group separate before naming the next.*
 
-*Allow the section to rise through the guards.*
+Follow the green board as the aircraft comes apart. The camera canopy lifts. The controller rises off four grommets. Below the frame, the removable carrier holds the speed controller and battery.
 
-## 2:44 · Reconcile purchasing
+## 3:13–3:30 · Put the flight stack back
 
-Four motors, twelve screws, one motor pack. The purchasing workbook records every fitted screw and shows that the manufacturer includes them with the motors.
+*Hold on the labeled stack, then follow the board down.*
 
-*Pause on the included screw quantity.*
+The processor and motion sensor ride on the upper board. Motor power runs through the separate speed controller underneath. As the stack comes together, watch the green board settle onto the four mounts we just checked.
 
-## 2:56 · Rebuild and hand off
+## 3:30–3:47 · Inspect what gets printed
 
-We rebuilt the assembly from its editable source in a clean directory. The print meshes and purchasing workbook matched. The next tests need hardware. Weigh the printed frame, dry-fit the motors, and measure prop clearance on the assembled quad.
+*Follow the cutting plane through the seat and the guard.*
 
-*Hold on the assembled aircraft for the last sentence.*
+This section comes from the print mesh. Down low are the screw holes and wire exits. Higher up, guard walls surround the blade sweep. The frame, camera canopy and lower carrier each have a separate print file.
+
+## 3:47–4:03 · Count the parts
+
+*Switch from the fitted screw row to the board components.*
+
+Four motors need twelve mounting screws. One motor pack supplies all twelve. The workbook counts the fitted screws and identifies the box to buy. The controller tab lists eleven exact parts for its 26 placements.
+
+## 4:03–4:13 · Open the shop files
+
+*Follow the actual fabrication layers on screen.*
+
+The board shop gets four copper layers, the board outline, and separate drill files for plated vias and the four unplated mounting holes.
+
+## 4:13–4:23 · Locate the components
+
+*Follow the processor and gyro between the two files.*
+
+The bill of materials says what to buy. The placement file tells the assembler where each device goes and which way it faces.
+
+## 4:23–4:33 · Read the quote
+
+*Give the price and quantity a beat.*
+
+Five populated boards came to $237.32. The estimate left freight and tax open.
+
+## 4:33–4:43 · Catch the stack-up mismatch
+
+*Point to thickness, then finish.*
+
+We specified 0.80 mm and a gold finish. They quoted twice the thickness and leaded solder. We requested a correction.
+
+## 4:43–5:00 · Hand off the design
+
+*Hold on the rebuilt aircraft through the last sentence.*
+
+We rebuilt the kit. All 96 solids matched. The print meshes and purchasing workbook matched byte for byte. Next comes the bench. Weigh the frame, turn the props by hand with power off, then bring up the controller.

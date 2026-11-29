@@ -1,29 +1,17 @@
-# Engineer a 65 mm quad in Codex Desktop
+# Present Lantern 65 in Codex Desktop
 
-In the ChatGPT desktop app, select **Codex** from the menu, open a local project folder and use the prepared CAD runtime. Select Physical Engineering **0.3.0-preview.2** in the plugin picker. [Desktop navigation](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
+The five-minute film joins two related engineering sessions. The earlier session designed and routed **Whoop F405 Rev A** in KiCad. The later Desktop turn started with an empty airframe folder, imported that populated board, and built **Lantern 65** in 31 minutes 44 seconds. The native MOTOR4 repair in the film is a later, repeatable exercise on a copy of the released board. The original PCB design time was not measured.
 
-The film takes 3:14 to play. The original design turn took 31 minutes and 44 seconds from start to finish. For a live session with a fixed speaking slot, use the stage MP4 with the timed read-along. The editable kit also supports an independent rebuild during questions.
+Use **A** for live design work starting from briefs. Use **B** to match the film with the released files. Allow time outside the speaking slot for authoring, software installation and full rebuilds. [Video, presenter script and kit](README.md)
 
-## Prepare the demonstration
+## A. Author both designs from briefs
 
-1. Extract `Lantern-65-design-kit.zip`. Follow `Runtime/README.md` in the kit to prepare the pinned CAD environment and enable Physical Engineering. Check that the plugin lists version `0.3.0-preview.2`. The optional PCBA Engineering companion is used for the separate flight-controller workflow.
-2. In Terminal, from the extracted directory containing `Aircraft` and `Flight-controller`, run the following. The new project starts empty. The single board input sits alongside it. The temporary folder prevents earlier renderings or sample aircraft from becoming design inputs.
-
-```sh
-demo_root=$(mktemp -d "${TMPDIR:-/tmp}/lantern-live.XXXXXX")
-mkdir "$demo_root/Project" "$demo_root/Inputs"
-cp Flight-controller/assembly/Whoop-F405-A-mechanical.step "$demo_root/Inputs/"
-ls -A "$demo_root/Project"
-printf 'Open this project in Desktop: %s\n' "$demo_root"
-```
-
-3. Open that folder in Codex Desktop. Start a new local Codex chat and select Physical Engineering in the plugin picker. Give the chat the prepared runtime's absolute path if you installed it outside the default cache. Keep the chat on the left and open the requested source, CAD or workbook on the right.
-4. Leave the unpacked kit outside this workspace. The only design CAD visible to the new author should be the populated controller. The four motors, props, camera and power electronics are purchased parts whose envelopes and source documents the chat will need.
+In ChatGPT Desktop, select **Codex**, open a new local folder and choose **Physical Engineering 0.3.0-preview.2** and **PCBA Engineering 0.1.3** in the plugin picker. Prepare the CAD and KiCad runtimes using `Runtime/README.md` from the unpacked kit. Keep the kit, earlier design files and supplier correspondence outside the design workspace. Start with two empty folders, `Board/` and `Aircraft/`. Run the first two prompts in the same workspace, in separate chats if desired. [Desktop navigation](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
 
 <details>
 <summary>Keep an existing community marketplace and add the rehearsal version alongside it</summary>
 
-Use this one-time setup if Codex reports that `community-plugins` is already registered from a different source and its Physical Engineering version differs. Open Terminal in a persistent folder outside both the design kit and the blank project. The following creates a sparse checkout at the exact rehearsal revision, gives the local catalog its own name, and installs its two plugins. The four prompts use **Physical Engineering** from **Lantern 65 demo**. On subsequent runs, select the installed plugin.
+Use this one-time setup if Codex reports that `community-plugins` is already registered from a different source and its Physical Engineering version differs. Open Terminal in a persistent folder outside both the design kit and the blank project. The following creates a sparse checkout at the exact rehearsal revision, gives the local catalog its own name, and installs its two plugins. Choose both engineering plugins from **Lantern 65 demo** for this rehearsal. On subsequent runs, select the installed plugin.
 
 ```sh
 (
@@ -32,7 +20,7 @@ lantern_market="$PWD/lantern-65-marketplace"
 test ! -e "$lantern_market"
 git init -q "$lantern_market"
 git -C "$lantern_market" sparse-checkout set .agents/plugins plugins/physical-engineering plugins/pcba-engineering
-git -C "$lantern_market" fetch -q --depth=1 --filter=blob:none https://github.com/tonyloehr/community-plugins.git 4ae559565e4364680b7624660faa13d6f2069a1b
+git -C "$lantern_market" fetch -q --depth=1 --filter=blob:none https://github.com/openai/community-plugins.git 4ae559565e4364680b7624660faa13d6f2069a1b
 git -C "$lantern_market" checkout -q --detach FETCH_HEAD
 node - "$lantern_market/.agents/plugins/marketplace.json" <<'JS'
 const fs = require('node:fs');
@@ -55,56 +43,155 @@ The expected versions are Physical Engineering `0.3.0-preview.2` and PCBA Engine
 
 </details>
 
-## First prompt · establish the mechanical interfaces
+### Establish the shared mechanical interface
 
 ```text
-Use Physical Engineering to engineer an original indoor 65 mm guarded quadcopter in the empty Project folder. Start with the general assembly initializer. Write the airframe, camera canopy and removable lower carrier as new editable CAD. No aircraft starter, previous recipe, frame mesh or commercial frame drawing. The only supplied CAD is Inputs/Whoop-F405-A-mechanical.step, our existing custom flight controller. Preserve its coordinate system and all board features.
-
-Use four BETAFPV 0702SE II 27000KV motors and four 31 mm propellers. Opposite shafts must be 65 mm apart. Inspect the motor manufacturer's mounting drawing before placing the seats. Identify three M1.4 screws per motor, their bolt circle, shaft relief, wire access and supplier assumptions. Choose credible purchasable electronics, document mechanical envelopes, and put unmodeled hardware or wiring in the BOM.
-
-Show the initialized directory, the motor station layout and your first independent frame export in this chat. Save inspectable feature stages for the four axes, drilled seats, connected booms and center spine, and guarded frame. Open the editable motor-seat source alongside the chat. Pause at the first candidate so I can inspect it.
+In Aircraft/, use Physical Engineering’s general assembly initializer and author a new 65 mm indoor quad. Put four 0702SE II 27000 KV motors on 65 mm opposing diagonals and fit Ø31 mm props. Check BETAFPV’s mount drawing. Build one drilled seat and wire exit, then the four seats, connecting arms and guards. Reserve four Ø3.00 mm controller grommet holes on a 26 mm square rotated 45°. Save the editable source, first solid STEP and inspectable feature stages.
 ```
 
-**On screen** Open one motor seat. Find its three small holes, the shaft relief, and the open lead exit. Pull back until the audience can see the path from that seat through its boom to the center of the aircraft. In the recorded design the printable clearances were Ø1.55 mm on a Ø6.60 mm bolt circle. The motor mounting pattern comes from BETAFPV. [Motor specifications and drawing](https://betafpv.com/products/0702-ii-brushless-motors)
-
-## Second prompt · try to break the first design
+### Design the controller in native KiCad
 
 ```text
-Keep the first source, STEP and measurements, even if they fail. Reopen the exported geometry independently and measure all four motor patterns, both opposing diagonals, open wire reliefs and connected structure. At the installed blade height, sweep the complete Ø31 mm rotor. Allow its center to move by up to 0.50 mm in any lateral direction. Require at least 0.80 mm remaining to fixed structure and 0.50 mm of rim above the modeled blade envelope.
-
-Show the nearest points and the worst station. If any check fails, change the airframe and repeat from a new export with the same assumptions. Preserve every result and show the geometric cost of the change. Estimate bare-frame mass from measured solid volume and a named sintered nylon density. Give me the candidate and accepted feature views in the CAD panel.
+Start a new KiCad project in the empty Board/ folder. Design the schematic and routed four-layer 0.80 mm board from the brief and manufacturer data. Use an STM32F405RGT6, SPI ICM-42688-P, 3.0 V regulator, SWD, receiver UART and four timer outputs to a separate 1S ESC. Use the agreed four-hole mounting interface. Select orderable parts, lay out and route them. Keep early ERC, DRC and connectivity reports. Show the IMU path and MOTOR4 from PB9 on U1 pin 62 to TP4 pad 1. Export the populated mechanical STEP, Gerbers, drills, BOM and top placement CSV.
 ```
 
-**On screen** Ask the audience what clearance remains if a centered prop has 0.80 mm and the axis can move 0.50 mm. Let them answer before opening the measurement. The filmed run went from 0.30 to 0.90 mm residual clearance. A new design can pass on its first try. Report its actual result and let its geometry determine the next change.
+KiCad supplies the editable schematic, layout, rule checks and fabrication exports. Use PCBA Engineering to cross-check the BOM, placement, designators and documentation. The camera, radio receiver, video transmitter and motor-drive stage are purchased modules.
 
-## Third prompt · install the real board
+In the film, the newly generated placement has pads and zero routed tracks. The original router session restored 374 segments and 27 vias on that newly generated board. The original postprocessing completed the inner planes and routing at 399 segments and 51 vias. Its copper, pad nets and positions, outline and both filled-plane boundaries matched the released design. The main design kit contains the editable design and native export tools. The [routing replay](#recreate-the-board-from-placement-and-the-saved-route) recreates these intermediate stages. The MOTOR4 exercise below starts with the released board.
+
+### Test and revise the assembly
 
 ```text
-Mount the supplied populated F405 model on four serviceable grommets. Install the camera, purchased electronics, battery and motors around it. Model the actual board leaves when checking the frame. Require zero solid intersections and at least 0.50 mm between the rigid frame and populated controller; exclude intended contact at separately identified grommets and fasteners. Show the worst points and identify the interfering physical features. Keep the wheelbase, motor interfaces and already accepted rotor dimensions fixed during the repair.
-
-Complete a detachable electronics carrier and camera canopy, check the service path and rerun all four rotor checks with the fixed hardware installed. Indicate the purchased envelopes or flexible items the collision model cannot resolve. Show the complete assembly, select the flight controller, and then explode the five service groups.
+Install the populated STEP just exported from Board/. Build the camera canopy and removable lower carrier. Reimport the actual assembly and test both diagonals, every motor hole pattern, and the full Ø31 mm rotor sweep across 0.50 mm lateral axis travel. Require ≥0.80 mm clearance to fixed structure and ≥0.50 mm rim above the blade envelope. Check every populated board leaf against the rigid frame for zero overlap and ≥0.50 mm separation, excluding intended grommet and fastener contact. Preserve failed exports and nearest points. Make local CAD changes and rerun unchanged checks.
 ```
 
-**On screen** In the filmed run, the board clipped four guard walls. After cutting reliefs the nearest gap moved to the nose and measured 0.429 mm. Relieving the nose post brought it to 0.695 mm. Hold on the closest pair. The earlier zero-overlap result still missed the 0.500 mm drawing requirement.
-
-## Fourth prompt · hand off and reproduce
+### Deliver and price the prototype
 
 ```text
-Use Physical Engineering's normal assembly build and verification commands. Produce the full named STEP, printable STLs for the three new parts, a colored GLB, offline interactive viewer, board interface guide, and a formatted two-sheet Excel BOM plus CSV. Reconcile installed occurrences to fitted quantities and identify what is already included in each purchased pack. Keep source links, assumptions and remaining bench work next to the relevant part.
-
-Rebuild from the delivered editable source in a separate empty directory. Compare the print meshes, GLB and BOM by content and the STEP by reimported geometry. Show the actual pass/fail results, then open the print mesh and the purchasing workbook in this chat. End with the tests that require a physical prototype.
+Build the source handoff, three print meshes, installed STEP, colored GLB, offline exploded viewer and procurement workbook. Separate installed quantities, supplier packs, bench items and the controller’s child BOM. Rebuild the aircraft and controller in fresh folders and compare the delivered artifacts. Prepare an RFQ draft for five depaneled top-assembled boards with the exact BOM and CPL. Specify 0.80 mm four-layer FR-4, 1 oz outer/0.5 oz inner copper, lead-free ENIG and itemized freight and taxes. Leave the request as a draft. Show the remaining power-off fit checks.
 ```
 
-**On screen** Compare four installed motors and twelve fitted motor screws with one orderable pack. The filmed assembly reconciles 53 modeled occurrences across 21 BOM lines. Seven additional installed lines are documented without rigid CAD. The workbook contains 28 installed lines and 11 bench lines.
+The prompts define acceptance limits. Let the fresh exports supply the measurements. The flight controller a new author produces can differ from the one in the film. [Motor specifications and dimension drawing](https://betafpv.com/products/0702-ii-brushless-motors)
 
-## Replay the released design on stage
+## B. Rehearse the exact released design
 
-With the extracted kit open as a separate Desktop project and the pinned runtime available, paste this into a Codex chat.
+Unpack [the design kit](Lantern-65-design-kit.zip). Open Terminal in its `Lantern-65/` folder, alongside `Aircraft` and `Flight-controller`. Follow `Runtime/README.md` to prepare the pinned Apple-silicon CAD runtime and KiCad 9.0.2 Docker image. For the interactive repair, also install **KiCad 9.0.2 with PCB Editor and kicad-cli**. The GUI and native CLI steps below use that version on your workstation. The kit’s container runner works without a local KiCad GUI for unattended rebuilds.
+
+```sh
+kit="$PWD"
+work=$(mktemp -d "${TMPDIR:-/tmp}/lantern-stage.XXXXXX")
+shasum -a 256 -c SHA256SUMS
+cp -R Flight-controller "$work/FC-repair"
+```
+
+### Rebuild the two released sources
+
+In the same shell, set `PE_RUNTIME` to the prepared CAD environment. Its default is `$HOME/.cache/physical-engineering/runtime`. Choose new destinations on each run.
+
+```sh
+export PE_RUNTIME="${PE_RUNTIME:-$HOME/.cache/physical-engineering/runtime}"
+export PATH="$PE_RUNTIME/bin:$PATH"
+sh Aircraft/rebuild.sh "$work/aircraft-from-source"
+python3 "$work/aircraft-from-source/source/scripts/engineering.py" assembly-verify "$work/aircraft-from-source"
+python3 Evidence/compare.py Aircraft "$work/aircraft-from-source" Flight-controller "$work/aircraft-receipt.json"
+"$PE_RUNTIME/bin/python" Evidence/compare-solids.py Aircraft/assembly.step "$work/aircraft-from-source/assembly.step" "$work/solid-receipt.json"
+sh Runtime/rebuild-flight-controller.sh Flight-controller "$work/controller-from-source"
+```
+
+The recorded public edition passed 63 checks and matched 96 installed solid boundaries. The original controller has 22 nets, 399 track segments, 51 vias, and 26 fitted devices across 11 manufacturer part numbers. Compare checks and solid geometry when STEP headers or serialization differ. For the native board, read `Flight-controller/evidence/independent-readback.json` and the new receipt at `$work/controller-from-source/evidence/independent-readback.json`.
+
+For a local KiCad 9.0.2 installation with its standard libraries on the search path, the corresponding native board commands are `sh tools/export.sh` followed by `python3 tools/readback.py`. Run them from a separate copy of the `Flight-controller/` folder. To see the procurement/placement consistency check in Desktop, ask PCBA Engineering to run its `verify-handoff` command on `Flight-controller/assembly-documents/` and open the resulting checks beside `assembly-guide.html`.
+
+### Recreate the board from placement and the saved route
+
+Download the [F405 routing source replay](F405-source-replay.zip) and extract it beside `Lantern-65/`. With the pinned Docker image prepared above, run this from the parent directory that contains both extracted folders. Choose a fresh output name on each run.
+
+```sh
+sh F405-source-replay/replay.sh Lantern-65 F405-replay-output
+```
+
+The replay generates the schematic, footprints and placed board, imports the original saved routing session, and applies the plane and stitching edits. Inspect the intermediate boards in `F405-replay-output/Board/` and the electrical checks in `F405-replay-output/reports/`. The released PCB enters the container after generation for comparison. The saved session preserves the router’s original choices.
+
+### Open and repair one real connection
+
+Open **only the scratch copy** `$work/FC-repair/design/Whoop-F405-A.kicad_pro` in KiCad 9.0.2. Launch PCB Editor, select **F.Cu**, and zoom to **TP4** above the MCU. On the released board, MOTOR4 consists of two 0.15 mm front-copper segments and no vias. Hover over each segment away from its pad and delete the segment, one at a time; leave both pads in place. Save. The repair geometry is in the native board’s absolute millimetre coordinates:
+
+| Feature | X | Y |
+| --- | ---: | ---: |
+| TP4 pad 1 | 101.500 | 87.700 |
+| Released route bend | 95.350 | 93.850 |
+| U1 pad 62, PB9 | 95.350 | 95.825 |
+
+<details>
+<summary>Prepare the exact open automatically before presenting</summary>
+
+Use this instead of deleting the two tracks by hand. Close PCB Editor first. The script operates on the named scratch copy, verifies the released file digest, and removes only the two recorded segment IDs. Reopen the scratch project to show the failed DRC and route it live.
+
+```sh
+python3 - "$work/FC-repair/design/Whoop-F405-A.kicad_pcb" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import re, sys
+
+p = Path(sys.argv[1])
+assert p.parent.parent.name == "FC-repair"
+source = p.read_bytes()
+assert sha256(source).hexdigest() == "bbed30bc884437d3f63e732b3ea802018facbd4d30c8c9785b105fc5a3fcd8b2"
+segments = re.compile(rb"^\t\(segment\n(?:\t\t[^\n]+\n)+\t\)\n", re.M)
+ids = [b"6211a643-4132-4ae5-a6b8-3fb0b8e285d2", b"da7fb062-4eb8-4fbb-af6b-afc7f7859391"]
+for uid in ids:
+    matches = [m.group() for m in segments.finditer(source) if uid in m.group()]
+    assert len(matches) == 1 and b'(net 13)' in matches[0] and b'(layer "F.Cu")' in matches[0]
+    source = source.replace(matches[0], b"", 1)
+p.write_bytes(source)
+PY
+```
+
+</details>
+
+Run **Inspect → Design Rules Checker → Run DRC**; inspect **Unconnected Items**. For a machine-readable second check, run this in the same shell. The open version should return exit code 5 and exactly one missing connection linking U1 pad 62 with TP4 pad 1.
+
+```sh
+kicad-cli version
+pcb="$work/FC-repair/design/Whoop-F405-A.kicad_pcb"
+check_route() {
+  kicad-cli pcb drc --all-track-errors --schematic-parity --severity-all \
+    --exit-code-violations --format json -o "$1" "$pcb"
+}
+check_route "$work/motor4-open.json"
+```
+
+Close the DRC dialog. Hover over TP4 pad 1, press **X** to route a single track, follow the ratsnest to U1 pad 62, and click when KiCad snaps to the pad. Press **Esc** twice, save and rerun DRC.
+
+```sh
+check_route "$work/motor4-repaired.json"
+python3 - "$work/motor4-open.json" "$work/motor4-repaired.json" <<'PY'
+import json, sys
+for path in sys.argv[1:]:
+    with open(path) as stream:
+        report = json.load(stream)
+    print(path, {key: len(report[key]) for key in
+                 ("unconnected_items", "violations", "schematic_parity")})
+PY
+```
+
+The recorded repair returned exit code 0, with zero opens, violations and parity errors. KiCad restored two segments totaling 10.67241 mm. The other copper and all pad geometry matched the original. A different clean routing gesture may reach the same pads with another legal path.
+
+### Show the fit, the exploded stack and the purchasing decision
+
+Paste this in Codex Desktop with the extracted kit open. The measurements below are presenter cues and stay outside the prompt.
 
 ```text
-Use Physical Engineering to rebuild the design in Aircraft by running its shipped rebuild.sh with a new empty destination outside the kit. Use the prepared runtime and run the provided Evidence/compare.py comparison as described in Runtime/README.md. Show the rebuild results. Open the production STEP, the last frame feature, the before/after board fit and bom.xlsx, in that order. Identify which quantities are measurements, which are material-based estimates, and which only hardware can establish.
+Open Aircraft/features in order. Show where the guard meets the board on the first failing frame, then show the local repairs and compare the exported distances. Open Aircraft/viewer.html and select Exploded. Identify the five groups and the purchased envelopes. Open Procurement/Lantern-65-BOM.xlsx and the controller’s fabrication ZIP, BOM and CPL. Show how component order codes and board coordinates identify the IMU.
 ```
 
-For the PCB close-up, open `Flight-controller/design/Whoop-F405-A.kicad_pcb`. Inspect the gyro connection and the four logic outputs to the purchased ESC. `Runtime/rebuild-flight-controller.sh` reproduces the KiCad exports in the prepared image. Gerbers, drill, BOM and CPL are under `Flight-controller/fabrication`. The controller was designed earlier and deliberately held fixed during airframe authoring.
+| Open from the kit | What to show |
+| --- | --- |
+| `Aircraft/features/`, then `Aircraft/boards/before-after.json` | Drilled seats, booms, spine and ducts. The recorded residual prop clearance increased from 0.30 to 0.90 mm at 0.50 mm offset; both shaft diagonals stayed at 65.00 mm. |
+| `Aircraft/boards/pcb-frame-fit.json` and `Aircraft/boards/board-window-trial/` | Six original intersections, local wall reliefs, then a nose-post scallop. The intermediate 0.429 mm gap missed the 0.500 mm requirement. Final gap was 0.695 mm. |
+| `Aircraft/viewer.html` → **Exploded** | Airframe, propulsion, flight control, camera pod and service carrier. The component STEP hierarchy preserves their installed coordinates. |
+| `Procurement/Lantern-65-BOM.xlsx` and `Flight-controller/fabrication/jlc/` | 28 installed and 11 bench lines; 26 devices on the single controller. Compare U2, ICM-42688-P, order code C1850418, with its top-side placement at X +7.20, Y −3.10 mm relative to board center. |
 
-**Physical follow-through** Weigh the first frame, dry-fit the twelve motor screws, verify lead clearance and measure rotating prop clearances by hand with power disconnected. Electrical bring-up, current and thermal measurements, thrust and flight qualification remain open. The 0.50 mm lateral travel is a design allowance. The 7.98 g figure is an estimate for the bare PA12 frame. [EOS material data](https://www.epfl.ch/schools/sti/ateliers/wp-content/uploads/2019/07/sls_PA2200_EOS-1.pdf)
+JLCPCB’s preliminary figure was **US$237.32 for five**. The estimate selected 1.60 mm and leaded HASL. The released board calls for 0.80 mm and lead-free ENIG. The correction was requested; delivery charges, taxes, duties and a conforming quote remained open at recording.
+
+**Before applying power**, dry-fit the unpowered board, grommets and fasteners. Check motor screw engagement and lead clearance, rotate each prop by hand, compare guard gaps, and weigh the printed frame. The 7.98 g figure comes from solid volume and a PA12 density assumption. Electrical bring-up, loaded current, thermal margin and flight require hardware. [PA 2200 material data](https://www.epfl.ch/schools/sti/ateliers/wp-content/uploads/2019/07/sls_PA2200_EOS-1.pdf)
