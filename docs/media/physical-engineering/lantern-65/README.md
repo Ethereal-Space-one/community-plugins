@@ -1,6 +1,6 @@
 # Lantern 65 · A flight controller that fits its aircraft
 
-[Watch the narrated film or the silent stage edition](https://github.com/openai/community-plugins/pull/61#lantern-65--engineering-a-quad-from-scratch-in-codex). Start with an empty KiCad board, wire a five-signal gyro interface in the native schematic editor, and follow one motor signal to its solder land. Then put that populated board into the quad. The first frame cuts through four board corners and two resistors. The fabrication quote catches a different problem on the way to the bench. [Presenter script](Read-along.pdf) · [Editable script](Read-along.md) · [Live prompts and exact rehearsal commands](Prompt-runbook.md)
+[Watch the narrated film or the silent stage edition](https://github.com/openai/community-plugins/pull/61#lantern-65--engineering-a-quad-from-scratch-in-codex). Start with an empty KiCad board, wire a five-signal gyro interface in the native schematic editor, and follow one motor signal to its solder land. Then put that populated board into the quad. The first frame cuts through four board corners and two resistors. Follow that same board into the supplier’s parts match, placement preview and saved five-board cart. [Presenter script](Read-along.pdf) · [Editable script](Read-along.md) · [Live prompts and exact rehearsal commands](Prompt-runbook.md)
 
 ![Lantern 65 digital prototype with its guarded propellers and serviceable controller stack](Lantern-65.png)
 
@@ -44,9 +44,22 @@ In the **Installed** worksheet, PF01, PC01 and PT01 are the frame, canopy and lo
 
 The IMU is a TDK InvenSense ICM-42688-P, designator U2. Its distributor code C1850418 appears in the submitted BOM. The placement file puts U2 at X +7.20, Y −3.10 mm, top side, zero rotation. The same cross-check pairs U1 with ST’s STM32F405RGT6 and order code C15742. [LCSC sensor listing](https://www.lcsc.com/product-detail/C1850418.html) · [LCSC processor listing](https://www.lcsc.com/product-detail/C15742.html)
 
-The preliminary **US$237.32** quote for five selected a 1.60 mm board and leaded HASL. The released stack requires 0.80 mm and lead-free ENIG. A correction was requested. A conforming price, freight, taxes and duties were still open at recording. [See the returned supplier quote and selected stack](Fabrication-quote.png)
+## Price five populated controllers
 
-The first hardware decision is whether to accept that corrected stack. With a board in hand, measure its thickness, dry-fit the grommets and canopy, and check the prop gaps with the battery disconnected. Remove the props before current-limited bring-up. The kit’s bench probe can check the clock and read the inertial sensor ID. Frame mass, thermal margin and flight behavior still need hardware. To start another design in Codex, bring your own hardware brief and name the interface you want the first exported part to pass.
+On November 28, 2026, JLCPCB matched all 11 component lines for five depaneled, top-side assembled controllers. The selected PCB had four layers, a thickness of 0.80 mm and an ENIG finish. The configurator showed $25.20 for PCB fabrication and $252.74 for standard assembly. The saved cart showed the following amounts in US dollars. [JLCPCB cart and configuration](JLCPCB-cart-quote.png) · [Quote rehearsal](Prompt-runbook.md#repeat-the-board-shop-quote)
+
+| Cart item | Amount |
+| --- | ---: |
+| Merchandise for five populated controllers | $277.94 |
+| Estimated shipping | $25.51 |
+| Coupon | −$10.00 |
+| **Cart subtotal** | **$293.45** |
+
+Tax was not displayed. The demo stopped at the saved cart before checkout. No payment or order was placed. The historical $237.32 estimate selected 1.60 mm and leaded HASL. [Historical estimate and selected stack](Fabrication-quote.png)
+
+The aircraft uses separate purchased electronics. In the **Installed** worksheet, one 0702SE II motor pack supplies all four motors (BETAFPV 01050021_2). One C03 V2 camera (01060022) captures the pilot’s view, and one flat ELRS receiver (01070004_2) receives the pilot’s commands. These aircraft items are outside the controller quote.
+
+For the first physical check, dry-fit the populated controller on its four grommets. With the props removed and the speed controller disconnected, the kit’s current-limited bench procedure checks the clock and reads the sensor identity over SPI. The expected ID is `0x47`. The film shows the planned test in CAD. Fit on a printed part, the electrical result and flight behavior still need hardware.
 
 **Design kit SHA-256** `12611edd420a19b85a1fed6812c8255ee03bce611682c1f5fa398e4e8b81d6df`
 

@@ -128,20 +128,20 @@ The board shop gets four copper layers, the board outline, and separate drill fi
 
 The shop’s parts list gives U2 its order code. The placement file gives U2 its coordinates, on top at zero degrees.
 
-## 5:23–5:33 · Read the quote
+## 5:23–5:39 · Build and save the supplier quote
 
-*Give the price and quantity a beat.*
+*Follow the actual supplier match to the merchandise quote, then the five-board cart subtotal.*
 
-Five populated boards came to $237.32. The estimate left freight and tax open.
+JLCPCB matched all eleven parts. Five assembled boards on our 0.80 mm stack. The cart estimates $293.45 with shipping and the coupon.
 
-## 5:33–5:43 · Catch the stack-up mismatch
+## 5:39–5:48 · Source the rest of the electronics
 
-*Point to thickness, then finish.*
+*Read the motor, camera and receiver lines in the purchasing sheet.*
 
-We specified 0.80 mm and a gold finish. They quoted twice the thickness and leaded solder. We requested a correction.
+One pack supplies four motors. The camera gives you the view. The receiver listens to your sticks.
 
-## 5:43–6:00 · Open the finished aircraft design
+## 5:48–6:00 · Plan the first fit and power check
 
-*Land on the finished design as you invite the audience to bring their own brief.*
+*Check four CAD mounts. The props-off identity test is the first planned electrical check.*
 
-That’s the complete Lantern 65 design. A printable frame, a controller a board shop has quoted, and a parts list for the whole aircraft. You can bring your own hardware brief to Codex with Physical Engineering.
+First, dry-fit all four mounts. With the props off and speed controller disconnected, ask the gyro who it is. Its answer should be 0x47.
