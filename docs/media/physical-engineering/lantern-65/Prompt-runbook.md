@@ -1,12 +1,10 @@
 # Present Lantern 65 in Codex Desktop
 
-The five-minute film joins two related engineering sessions. The earlier session designed and routed **Whoop F405 Rev A** in KiCad. The later Desktop turn started with an empty airframe folder, imported that populated board, and built **Lantern 65** in 31 minutes 44 seconds. The native MOTOR4 repair in the film is a later, repeatable exercise on a copy of the released board. The original PCB design time was not measured.
-
-Use **A** for live design work starting from briefs. Use **B** to match the film with the released files. Allow time outside the speaking slot for authoring, software installation and full rebuilds. [Video, presenter script and kit](README.md)
+Use **A** to create a flight controller and airframe from briefs. Pause whenever a new native artifact appears and inspect it in KiCad or the CAD viewer. Use **B** when you want the copper and frame contours to match the recorded aircraft exactly. Prepare the tools and downloads before the speaking slot. [Films, presenter script and both source downloads](README.md)
 
 ## A. Author both designs from briefs
 
-In ChatGPT Desktop, select **Codex**, open a new local folder and choose **Physical Engineering 0.3.0-preview.2** and **PCBA Engineering 0.1.3** in the plugin picker. Prepare the CAD and KiCad runtimes using `Runtime/README.md` from the unpacked kit. Keep the kit, earlier design files and supplier correspondence outside the design workspace. Start with two empty folders, `Board/` and `Aircraft/`. Run the first two prompts in the same workspace, in separate chats if desired. [Desktop navigation](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
+In ChatGPT Desktop, select **Codex**, open a new local folder and choose **Physical Engineering 0.3.0-preview.2** and **PCBA Engineering 0.1.3** in the plugin picker. Prepare the CAD and KiCad runtimes using `Runtime/README.md` from the unpacked kit. Keep the kit, earlier design files and supplier correspondence outside the design workspace. Start with two empty folders, `Board/` and `Aircraft/`. The board and airframe can share a workspace. Open the native file at each pause before giving Codex the next task. [Desktop navigation](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
 
 <details>
 <summary>Keep an existing community marketplace and add the rehearsal version alongside it</summary>
@@ -43,21 +41,41 @@ The expected versions are Physical Engineering `0.3.0-preview.2` and PCBA Engine
 
 </details>
 
-### Establish the shared mechanical interface
-
-```text
-In Aircraft/, use Physical Engineering’s general assembly initializer and author a new 65 mm indoor quad. Put four 0702SE II 27000 KV motors on 65 mm opposing diagonals and fit Ø31 mm props. Check BETAFPV’s mount drawing. Build one drilled seat and wire exit, then the four seats, connecting arms and guards. Reserve four Ø3.00 mm controller grommet holes on a 26 mm square rotated 45°. Save the editable source, first solid STEP and inspectable feature stages.
-```
-
 ### Design the controller in native KiCad
 
+Begin in the blank `Board/` folder. Use the following prompts one at a time. The shared interface is a 0.80 mm substrate and four Ø3.00 mm grommet holes on a 26 × 26 mm square, rotated 45° to the aircraft axes.
+
+**Draw the circuit.** Have the schematic open while the audience still has one question to follow: how will a motion reading get from the sensor to the controller?
+
 ```text
-Start a new KiCad project in the empty Board/ folder. Design the schematic and routed four-layer 0.80 mm board from the brief and manufacturer data. Use an STM32F405RGT6, SPI ICM-42688-P, 3.0 V regulator, SWD, receiver UART and four timer outputs to a separate 1S ESC. Use the agreed four-hole mounting interface. Select orderable parts, lay out and route them. Keep early ERC, DRC and connectivity reports. Show the IMU path and MOTOR4 from PB9 on U1 pin 62 to TP4 pad 1. Export the populated mechanical STEP, Gerbers, drills, BOM and top placement CSV.
+Create the native KiCad schematic for a 1S indoor quad flight controller. Use an STM32F405RGT6, an ICM-42688-P inertial sensor on SPI, a 3.0 V regulated rail, an external clock, SWD programming, a receiver UART and four timer outputs to a separate four-in-one ESC. The ESC carries the motor current. Look up the manufacturers’ pin assignments and supply requirements. Select parts with exact order codes. Save the schematic and netlist, run ERC, then stop and open the schematic before placing anything.
 ```
 
-KiCad supplies the editable schematic, layout, rule checks and fabrication exports. Use PCBA Engineering to cross-check the BOM, placement, designators and documentation. The camera, radio receiver, video transmitter and motor-drive stage are purchased modules.
+In the released example, SPI1_SCK joins U1 pin 21 to U2 pin 13. MOTOR4 joins PB9 on U1 pin 62 to TP4 pad 1. Select those nets in Schematic Editor. If a fresh design uses a different pin assignment, follow its actual netlist.
 
-In the film, the newly generated placement has pads and zero routed tracks. The original router session restored 374 segments and 27 vias on that newly generated board. The original postprocessing completed the inner planes and routing at 399 segments and 51 vias. Its copper, pad nets and positions, outline and both filled-plane boundaries matched the released design. The main design kit contains the editable design and native export tools. The [routing replay](#recreate-the-board-from-placement-and-the-saved-route) recreates these intermediate stages. The MOTOR4 exercise below starts with the released board.
+**Place the parts.** This pause gives the audience a board that has a size and a mounting pattern, yet has no copper routes.
+
+```text
+Start a new native PCB from that netlist. Lay out a four-layer 0.80 mm board for top-side assembly. Hold four Ø3.00 mm mount holes on a 26 × 26 mm square, rotated 45° to aircraft X/Y. Place the regulator, MCU, inertial sensor, crystal, support parts and accessible solder lands. Mark the IMU orientation. Set the board rules, save a named placement checkpoint and run DRC with schematic parity. Show the board outline, the actual ratsnest and the report before starting to route.
+```
+
+In PCB Editor, zoom to the MCU and inertial sensor. Keep the project’s unconnected-item count visible. The number depends on the circuit; a pre-routing report is a baseline for the next check.
+
+**Route, inspect and hand off.**
+
+```text
+Route this placed board using the actual netlist. Save the first routing result before final plane, return-path and stitching edits. Keep the motor output lands reachable. Show the IMU clock and one motor-output path in PCB Editor. Refill the zones, then run ERC and DRC with schematic parity and report open connections separately. Export Gerbers, plated and nonplated drills, a manufacturer BOM, top placements and the populated mechanical STEP. Use PCBA Engineering to check the designators against the assembly BOM and placement data.
+```
+
+For an audience, stop on the actual router result. Ask Codex to check both connectivity and copper-to-edge clearance. The filmed fresh solve connected all nets but placed two segments 0.26 mm from the edge where 0.30 mm was required. The fabrication package uses the separately validated production layout with two inner planes. Preserve a failed design and its DRC output before trying a fix.
+
+Select the sensor clock to see which layers it uses. Open the populated STEP and find the mounting holes before importing it into the frame. For the exact released track routing, use the [source replay](#recreate-the-board-from-placement-and-the-saved-route). The [native MOTOR4 exercise](#open-and-repair-one-real-connection) demonstrates a new hand-routed connection on a separate scratch copy.
+
+### Build the frame around the controller
+
+```text
+In the empty Aircraft/ folder, use Physical Engineering’s general assembly initializer and author a 65 mm indoor quad with four 0702SE II 27000 KV motors and Ø31 mm props. Check the motor supplier’s mount drawing. Build and export one drilled seat and wire exit, then all four seats, connecting arms and guards. Hold both opposing motor axes at 65 mm. Use the controller’s four-hole grommet interface. Save the editable source and separate STEP feature stages. Open the drilled-seat stage and the complete frame side by side.
+```
 
 ### Test and revise the assembly
 
@@ -98,9 +116,21 @@ python3 Evidence/compare.py Aircraft "$work/aircraft-from-source" Flight-control
 sh Runtime/rebuild-flight-controller.sh Flight-controller "$work/controller-from-source"
 ```
 
-The recorded public edition passed 63 checks and matched 96 installed solid boundaries. The original controller has 22 nets, 399 track segments, 51 vias, and 26 fitted devices across 11 manufacturer part numbers. Compare checks and solid geometry when STEP headers or serialization differ. For the native board, read `Flight-controller/evidence/independent-readback.json` and the new receipt at `$work/controller-from-source/evidence/independent-readback.json`.
+The recorded public edition passed 63 checks and matched 96 installed solid boundaries. The released controller has 22 nets, 399 track segments, 51 vias, and 26 fitted devices across 11 manufacturer part numbers. Compare checks and solid geometry when STEP headers or serialization differ. For the native board, read `Flight-controller/evidence/independent-readback.json` and the new receipt at `$work/controller-from-source/evidence/independent-readback.json`.
 
 For a local KiCad 9.0.2 installation with its standard libraries on the search path, the corresponding native board commands are `sh tools/export.sh` followed by `python3 tools/readback.py`. Run them from a separate copy of the `Flight-controller/` folder. To see the procurement/placement consistency check in Desktop, ask PCBA Engineering to run its `verify-handoff` command on `Flight-controller/assembly-documents/` and open the resulting checks beside `assembly-guide.html`.
+
+### Rebuild the new design inputs
+
+Extract the [F405 design inputs](F405-design-inputs.zip) beside the [main design kit](Lantern-65-design-kit.zip). You can immediately open `motor/FlightControl.kicad_sch` or `inspect/Gyro-interface/Gyro-interface.kicad_sch` inside the supplement. From the shared parent directory with the KiCad 9.0.2 image prepared, run this command. It creates a fresh `F405-authored/` output.
+
+```sh
+sh ./F405-design-inputs/replay.sh ./Lantern-65 ./F405-authored
+```
+
+1. Open the native motor-output study under `F405-authored/Motor-interface/` and the generated gyro sheet under `F405-authored/Gyro-interface/`. Follow TIM4 channel 4 from PB9 to TP4, and the gyro clock from PA5 to SCLK. The motor sheet uses a partial MCU symbol. Its four expected missing-unit/pin findings are recorded separately from the complete controller’s ERC.
+2. Open the complete generated project under `F405-authored/Board/`. Its nine signal assignments and four Ø3.00 mm mounting bores come from the authored inputs. Compare the board with the placement checkpoint and the production layout using `reports/comparison.json`.
+3. Compare `reports/trial-before.json` with `reports/trial-repaired.json`. Freerouting produced this separate connected trial from the regenerated placement. Two segments missed the 0.3000 mm board-edge rule at 0.2644 mm. Moving their shared vertex 0.05 mm cleared both findings while retaining connectivity. The alternate and the selected production routing remain separate. This replay imports the two saved sessions so an audience can inspect the same design decision.
 
 ### Recreate the board from placement and the saved route
 
@@ -192,6 +222,8 @@ Open Aircraft/features in order. Show where the guard meets the board on the fir
 | `Aircraft/viewer.html` → **Exploded** | Airframe, propulsion, flight control, camera pod and service carrier. The component STEP hierarchy preserves their installed coordinates. |
 | `Procurement/Lantern-65-BOM.xlsx` and `Flight-controller/fabrication/jlc/` | 28 installed and 11 bench lines; 26 devices on the single controller. Compare U2, ICM-42688-P, order code C1850418, with its top-side placement at X +7.20, Y −3.10 mm relative to board center. |
 
-JLCPCB’s preliminary figure was **US$237.32 for five**. The estimate selected 1.60 mm and leaded HASL. The released board calls for 0.80 mm and lead-free ENIG. The correction was requested; delivery charges, taxes, duties and a conforming quote remained open at recording.
+Open the public [LCSC sensor listing](https://www.lcsc.com/product-detail/C1850418.html) alongside the submitted `BOM.csv`. Read the manufacturer part number and distributor part number, then use the reference U2 to find the position in `CPL.csv`. The same procedure links the [processor listing](https://www.lcsc.com/product-detail/C15742.html) to U1. The captured part identities do not depend on live price or stock.
 
-**Before applying power**, dry-fit the unpowered board, grommets and fasteners. Check motor screw engagement and lead clearance, rotate each prop by hand, compare guard gaps, and weigh the printed frame. The 7.98 g figure comes from solid volume and a PA12 density assumption. Electrical bring-up, loaded current, thermal margin and flight require hardware. [PA 2200 material data](https://www.epfl.ch/schools/sti/ateliers/wp-content/uploads/2019/07/sls_PA2200_EOS-1.pdf)
+JLCPCB’s preliminary figure was **US$237.32 for five**. The estimate selected 1.60 mm and leaded HASL. The released board calls for 0.80 mm and lead-free ENIG. A correction was requested. Delivery charges, taxes, duties and a conforming quote remained open at recording. [See the returned supplier quote and selected stack](Fabrication-quote.png)
+
+**Close on the build decision.** Compare the supplier's board thickness and finish with the released stack before accepting a price. If you have a physical sample, measure its thickness and dry-fit the unpowered board, grommets and fasteners. Check motor screw engagement and lead clearance, rotate each prop by hand, compare guard gaps, and weigh the printed frame. The 7.98 g figure comes from solid volume and a PA12 density assumption. For first electrical bring-up, remove the props and use the bench procedure in `Flight-controller/bench/README.md`. Its probe checks clock readiness and expects sensor identity 0x47. Record the hardware result before moving to motor, thermal or flight tests. [PA 2200 material data](https://www.epfl.ch/schools/sti/ateliers/wp-content/uploads/2019/07/sls_PA2200_EOS-1.pdf)
