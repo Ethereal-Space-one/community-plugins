@@ -1,6 +1,6 @@
 # Lantern 65 · A flight controller that fits its aircraft
 
-[Watch the narrated film or the silent stage edition](https://github.com/openai/community-plugins/pull/61#lantern-65--engineering-a-quad-from-scratch-in-codex). Start with an empty KiCad board and follow one motor signal from the controller pin to the solder land. Then put that populated board into the quad. The first frame cuts through four board corners and two resistors. The fabrication quote catches a different problem on the way to the bench. [Presenter script](Read-along.pdf) · [Editable script](Read-along.md) · [Live prompts and exact rehearsal commands](Prompt-runbook.md)
+[Watch the narrated film or the silent stage edition](https://github.com/openai/community-plugins/pull/61#lantern-65--engineering-a-quad-from-scratch-in-codex). Start with an empty KiCad board, wire a five-signal gyro interface in the native schematic editor, and follow one motor signal to its solder land. Then put that populated board into the quad. The first frame cuts through four board corners and two resistors. The fabrication quote catches a different problem on the way to the bench. [Presenter script](Read-along.pdf) · [Editable script](Read-along.md) · [Live prompts and exact rehearsal commands](Prompt-runbook.md)
 
 ![Lantern 65 digital prototype with its guarded propellers and serviceable controller stack](Lantern-65.png)
 
@@ -26,6 +26,10 @@ The new timer-output sheet assigns TIM4 channels 1–4 to four solder lands. The
 
 To create a new board in front of an audience, use the staged [schematic, placement and routing prompts](Prompt-runbook.md#design-the-controller-in-native-kicad). The repeatable replay regenerates the board from source and imports the preserved router result. A fresh placement or router solve can produce different copper.
 
+### Wire the gyro in KiCad
+
+Download the [gyro wiring exercise](Gyro-wiring-exercise.zip) and extract it beside `Lantern-65/`. Open a copy of the starting sheet and wire the two packages using KiCad’s **W** tool. The supplied checker compares the five signal pairs with the complete aircraft netlist. The completed sheet in the archive is the one saved in the film. [Wiring instructions and verification command](Prompt-runbook.md#wire-the-five-gyro-signals)
+
 ## Follow it into the quad
 
 | Open in `Lantern-65/` | Engineering decision |
@@ -35,6 +39,8 @@ To create a new board in front of an audience, use the staged [schematic, placem
 | `Aircraft/viewer.html` | Pick **Exploded** to lift out the camera pod, controller and lower carrier. The frame, canopy and carrier each have their own printable mesh. |
 | `Procurement/Lantern-65-BOM.xlsx` and `Flight-controller/fabrication/` | The workbook separates 28 aircraft lines and 11 bench lines. The controller’s 26 fitted parts map to 11 order codes. The Gerber/drill ZIP, assembly BOM and top-side placement file went into the request for five populated boards. |
 | `Evidence/` | A fresh handoff rebuild passed 63 assembly checks. The print meshes, colored GLB and native BOM matched byte for byte. All 96 installed solid boundaries matched after STEP reimport. |
+
+In the **Installed** worksheet, PF01, PC01 and PT01 are the frame, canopy and lower carrier. FC01 counts the populated controller once. Open **Controller** to see the parts that make up that one assembly.
 
 The IMU is a TDK InvenSense ICM-42688-P, designator U2. Its distributor code C1850418 appears in the submitted BOM. The placement file puts U2 at X +7.20, Y −3.10 mm, top side, zero rotation. The same cross-check pairs U1 with ST’s STM32F405RGT6 and order code C15742. [LCSC sensor listing](https://www.lcsc.com/product-detail/C1850418.html) · [LCSC processor listing](https://www.lcsc.com/product-detail/C15742.html)
 
@@ -47,3 +53,5 @@ The first hardware decision is whether to accept that corrected stack. With a bo
 **Routing supplement SHA-256** `51a2bdf32d5c4fc0023664fad07a3d7a4930a5ce57b9482d1375dbf3295dca9f`
 
 **Design inputs SHA-256** `49e94fad1160f9c8b58536777337314702b8b8f9cb34df031877f9e038a4e4b1`
+
+**Gyro wiring exercise SHA-256** `e137cd4f0043150f3dadbe25b3e46a9cc76558836472eaebd83bd9d3c9504e2d`

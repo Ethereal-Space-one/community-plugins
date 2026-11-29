@@ -1,6 +1,6 @@
 # Present Lantern 65 in Codex Desktop
 
-Use **A** to create a flight controller and airframe from briefs. Pause whenever a new native artifact appears and inspect it in KiCad or the CAD viewer. Use **B** when you want the copper and frame contours to match the recorded aircraft exactly. Prepare the tools and downloads before the speaking slot. [Films, presenter script and both source downloads](README.md)
+Use **A** to create a flight controller and airframe from briefs. Pause whenever a new native artifact appears and inspect it in KiCad or the CAD viewer. Use **B** when you want the copper and frame contours to match the recorded aircraft exactly. Prepare the tools and downloads before the speaking slot. [Films, presenter script and design downloads](README.md)
 
 ## A. Author both designs from briefs
 
@@ -120,6 +120,24 @@ The recorded public edition passed 63 checks and matched 96 installed solid boun
 
 For a local KiCad 9.0.2 installation with its standard libraries on the search path, the corresponding native board commands are `sh tools/export.sh` followed by `python3 tools/readback.py`. Run them from a separate copy of the `Flight-controller/` folder. To see the procurement/placement consistency check in Desktop, ask PCBA Engineering to run its `verify-handoff` command on `Flight-controller/assembly-documents/` and open the resulting checks beside `assembly-guide.html`.
 
+### Wire the five gyro signals
+
+Extract the [gyro wiring exercise](Gyro-wiring-exercise.zip) beside `Lantern-65/`. From their shared parent folder, copy the starting sheet to a fresh directory. Open `My-gyro/Gyro-interface.kicad_sch` in KiCad 9.0.2 Schematic Editor.
+
+```sh
+cp -R Gyro-wiring/Start My-gyro
+```
+
+On each row, hover over the driver pin, press **W**, click the matching receiver pin and press **Esc**. The clock runs from U1.21 to U2.13, and chip select runs from U1.20 to U2.12. MOSI carries data to the gyro. MISO and the data-ready interrupt return to the processor. The five pin pairs and their directions are listed in `Gyro-wiring/README.md`.
+
+Save the sheet. With the kit’s KiCad Docker image prepared, this command exports a new netlist, compares the package pins with the full flight-controller circuit and runs electrical-rule checks.
+
+```sh
+sh ./Gyro-wiring/verify.sh ./My-gyro ./Lantern-65
+```
+
+For a quick rehearsal, substitute `./Gyro-wiring/Completed` for `./My-gyro`. The filmed start has zero of five connections and 20 findings. The saved result connects all five with zero findings. The full board also connects pull-up resistor R4.2 to the chip-select line.
+
 ### Rebuild the new design inputs
 
 Extract the [F405 design inputs](F405-design-inputs.zip) beside the [main design kit](Lantern-65-design-kit.zip). You can immediately open `motor/FlightControl.kicad_sch` or `inspect/Gyro-interface/Gyro-interface.kicad_sch` inside the supplement. From the shared parent directory with the KiCad 9.0.2 image prepared, run this command. It creates a fresh `F405-authored/` output.
@@ -221,6 +239,8 @@ Open Aircraft/features in order. Show where the guard meets the board on the fir
 | `Aircraft/boards/pcb-frame-fit.json` and `Aircraft/boards/board-window-trial/` | Six original intersections, local wall reliefs, then a nose-post scallop. The intermediate 0.429 mm gap missed the 0.500 mm requirement. Final gap was 0.695 mm. |
 | `Aircraft/viewer.html` → **Exploded** | Airframe, propulsion, flight control, camera pod and service carrier. The component STEP hierarchy preserves their installed coordinates. |
 | `Procurement/Lantern-65-BOM.xlsx` and `Flight-controller/fabrication/jlc/` | 28 installed and 11 bench lines; 26 devices on the single controller. Compare U2, ICM-42688-P, order code C1850418, with its top-side placement at X +7.20, Y −3.10 mm relative to board center. |
+
+In **Installed**, follow PF01, PC01 and PT01 to `Aircraft/print/frame.stl`, `canopy.stl` and `carrier.stl`. FC01 is one populated board. In **Controller**, follow U2 from one fitted part per board to five parts for five boards. The submitted assembly BOM supplies the ordering code, and the top-side CPL supplies position and rotation.
 
 Open the public [LCSC sensor listing](https://www.lcsc.com/product-detail/C1850418.html) alongside the submitted `BOM.csv`. Read the manufacturer part number and distributor part number, then use the reference U2 to find the position in `CPL.csv`. The same procedure links the [processor listing](https://www.lcsc.com/product-detail/C15742.html) to U1. The captured part identities do not depend on live price or stock.
 
